@@ -1,6 +1,7 @@
 # Homeserver and router deployment with Ansible
 
-Configures a Fedora CoreOS homeserver and an OpenWRT router using Ansible and Butane/Ignition.
+Configures an OpenWRT router and a homeserver on the [earthcore](https://github.com/ykgmfq/earthcore) image (uCore-based) using Ansible and Butane/Ignition.
+The image carries what every server shares; Ansible holds per-host configuration.
 
 ## Personal inventory
 

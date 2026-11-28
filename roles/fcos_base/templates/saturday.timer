@@ -1,3 +1,0 @@
-[Timer]
-OnCalendar=
-OnCalendar={{ fcos_base_autoupgrade_schedule }}

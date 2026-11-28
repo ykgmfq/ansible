@@ -1,8 +1,0 @@
-export PATH
-export EDITOR=nvim
-export VISUAL=$EDITOR
-export LESS="-RSMsi"
-
-if [ -f ~/.bashrc ]; then
-	. ~/.bashrc
-fi

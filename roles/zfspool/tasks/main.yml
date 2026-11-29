@@ -11,23 +11,24 @@
     - name: Pool import
       ansible.builtin.command: "zpool import -f {{ hostname }}"
       changed_when: true
-- name: User present
-  ansible.builtin.user:
-    name: "{{ zfspool_syncoid_user }}"
-    home: "{{ zfspool_syncoid_home }}"
-    comment: "from Ansible"
-    system: true
-    shell: "{{ zfspool_syncoid_shell }}"
+# The image creates the user; this fails if it is missing.
+- name: Syncoid user looked up
+  ansible.builtin.getent:
+    database: passwd
+    key: syncoid
+- name: Syncoid home known
+  ansible.builtin.set_fact:
+    zfspool_syncoid_home: "{{ getent_passwd.syncoid[4] }}"
 - name: User home present
   ansible.builtin.file:
     path: "{{ zfspool_syncoid_home }}"
     state: directory
-    owner: "{{ zfspool_syncoid_user }}"
-    group: "{{ zfspool_syncoid_user }}"
+    owner: syncoid
+    group: syncoid
     mode: "u=rwx,go="
 - name: Pool allowlist
   community.general.zfs_delegate_admin:
-    users: "{{ zfspool_syncoid_user }}"
+    users: syncoid
     name: "{{ hostname }}"
     permissions: "{{ zfspool_permissions_sink if is_backup_sink else zfspool_permissions_source }}"
 - name: Scrub timer enabled

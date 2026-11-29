@@ -1,7 +1,12 @@
 ---
-- name: Image build units present
+- name: Image build override directory present
+  ansible.builtin.file:
+    path: /etc/systemd/system/image-build@.service.d
+    state: directory
+    mode: "u=rwx,go=rx"
+- name: Image build override present
   notify: "system config changed"
   ansible.builtin.copy:
-    src: units/
-    dest: /etc/systemd/system
+    src: overrides/image-build.conf
+    dest: /etc/systemd/system/image-build@.service.d/override.conf
     mode: "ugo=r"

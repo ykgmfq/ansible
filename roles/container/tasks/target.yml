@@ -1,0 +1,8 @@
+---
+# Only app servers boot into prod; the image ships the target but not the default.
+- name: Prod is default target
+  ansible.builtin.file:
+    src: /usr/lib/systemd/system/prod.target
+    dest: /etc/systemd/system/default.target
+    state: link
+    force: true

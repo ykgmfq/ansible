@@ -50,11 +50,6 @@
     state: started
     enabled: true
     name: "zfs-trim-weekly@{{ hostname }}.timer"
-- name: Sanoid timer enabled
-  ansible.builtin.systemd_service:
-    state: started
-    enabled: true
-    name: sanoid.timer
 - name: SELinux-compatible attributes on dataset
   become: true
   community.general.zfs:
@@ -63,6 +58,11 @@
     extra_zfs_properties:
       xattr: sa
       acltype: posix
+- name: Sanoid timer enabled
+  ansible.builtin.systemd_service:
+    state: started
+    enabled: true
+    name: sanoid.timer
 - name: Syncoid on backup system
   when: is_backup_sink
   ansible.builtin.import_tasks: syncoid.yml

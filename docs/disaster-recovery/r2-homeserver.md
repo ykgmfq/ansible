@@ -10,8 +10,7 @@ flowchart TD
   D -- no --> F
   E --> F["just playbook servers"]
   F -.- nF>"Imports the pool even if another host used it last;<br>DynDNS and MQTT passwords come from the pool"]
-  F --> G["Reboot (new packages need it)"]
-  G --> H["just playbook servers again: expect changed=0"]
+  F --> H["just playbook servers again: expect changed=0"]
   H --> I["Check systemctl status prod.target is active<br>and HTTPS has a valid certificate"]
   I --> J["rbw sync"]
 ```

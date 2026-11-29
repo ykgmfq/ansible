@@ -11,10 +11,7 @@ flowchart TD
   C -.- nC>"The first backup copies everything"]
   Q2 -- yes --> D
   C --> D["just playbook servers"]
-  D --> Q3{"Reinstalled?"}
-  Q3 -- yes --> E["Reboot (new packages need it),<br>just playbook servers again"]
-  Q3 -- no --> F
-  E --> F["systemctl start syncoid@persist syncoid@media<br>finishes without an error"]
+  D --> F["systemctl start syncoid@persist syncoid@media<br>finishes without an error"]
   F --> G["Home Assistant shows the backup pool online"]
   G --> H["Take it back to the backup site"]
 ```

@@ -8,7 +8,7 @@
       ansible.builtin.package_facts:
         manager: rpm
 
-    - name: Layered packages installed
+    - name: Image packages installed
       ansible.builtin.assert:
         that: item in ansible_facts.packages
         quiet: true

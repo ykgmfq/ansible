@@ -1,0 +1,11 @@
+---
+- name: Quadlet generator dryrun
+  ansible.builtin.command: /usr/lib/systemd/system-generators/podman-system-generator -dryrun
+  register: container_generator_result
+  changed_when: false
+  failed_when: false
+- name: Quadlet files valid
+  ansible.builtin.assert:
+    that:
+      - container_generator_result.rc == 0
+    fail_msg: "{{ container_generator_result.stdout }}\n{{ container_generator_result.stderr }}"

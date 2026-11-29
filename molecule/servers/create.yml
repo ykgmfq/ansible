@@ -6,9 +6,9 @@
     fcos_cache: "{{ lookup('ansible.builtin.env', 'HOME') }}/.cache/molecule-fcos"
     ssh_key: "{{ molecule_ephemeral_directory }}/id_ed25519"
     ssh_port: 2222
-    ucore_image: ostree-image-signed:docker://ghcr.io/ublue-os/ucore:lts
+    earthcore_image: ostree-image-signed:docker://ghcr.io/ykgmfq/earthcore:latest
     # Plain `status` also echoes the running transaction's target, which would match too early.
-    ucore_booted_re: '"container-image-reference"\s*:\s*"{{ ucore_image }}"'
+    earthcore_booted_re: '"container-image-reference"\s*:\s*"{{ earthcore_image }}"'
   tasks:
     - name: Stable stream read
       ansible.builtin.uri:
@@ -73,7 +73,7 @@
           --output={{ molecule_ephemeral_directory }}/config.ign {{ molecule_ephemeral_directory }}/test.butane
         creates: "{{ molecule_ephemeral_directory }}/config.ign"
 
-    # The image's root disk is too small for the uCore rebase.
+    # The image's root disk is too small for the earthcore rebase.
     - name: Root disk present
       ansible.builtin.command:
         cmd: >-
@@ -122,7 +122,7 @@
         creates: "{{ molecule_ephemeral_directory }}/qemu.pid"
 
     # SSH comes up before the autorebase reboots are done.
-    - name: Signed uCore booted
+    - name: Signed earthcore booted
       ansible.builtin.command:
         argv:
           - ssh
@@ -138,8 +138,8 @@
           - ConnectTimeout=5
           - root@127.0.0.1
           - rpm-ostree status --booted --json
-      register: ucore_status
-      until: ucore_status.rc == 0 and ucore_status.stdout is regex(ucore_booted_re)
+      register: earthcore_status
+      until: earthcore_status.rc == 0 and earthcore_status.stdout is regex(earthcore_booted_re)
       retries: 120
       delay: 15
       changed_when: false
@@ -147,8 +147,8 @@
 
     - name: Rebase finished
       ansible.builtin.assert:
-        that: ucore_status.stdout is regex(ucore_booted_re)
-        fail_msg: "VM never booted signed uCore; see {{ molecule_ephemeral_directory }}/console.log"
+        that: earthcore_status.stdout is regex(earthcore_booted_re)
+        fail_msg: "VM never booted signed earthcore; see {{ molecule_ephemeral_directory }}/console.log"
         quiet: true
 
     - name: Instance config written

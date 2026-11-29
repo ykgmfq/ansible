@@ -1,5 +1,0 @@
----
-- name: Buildah installed
-  become: true
-  community.general.rpm_ostree_pkg:
-    name: buildah

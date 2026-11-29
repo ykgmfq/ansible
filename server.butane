@@ -6,33 +6,19 @@ passwd:
       ssh_authorized_keys:
 systemd:
   units:
-    - name: ucore-unsigned-autorebase.service
+    - name: earthcore-unsigned-autorebase.service
       enabled: true
       contents: |
         [Unit]
-        Description=uCore autorebase to unsigned OCI and reboot
+        Description=earthcore autorebase to unsigned OCI and reboot
         After=network-online.target
         Wants=network-online.target
         [Service]
         Type=oneshot
         StandardOutput=journal+console
-        ExecCondition=/usr/bin/bash -c "! rpm-ostree status -b | grep -qF ucore"
-        ExecStart=/usr/bin/rpm-ostree rebase --bypass-driver ostree-unverified-registry:ghcr.io/ublue-os/ucore-minimal:lts
+        ExecCondition=/usr/bin/bash -c "! rpm-ostree status -b | grep -qF earthcore"
+        ExecStart=/usr/bin/rpm-ostree rebase --bypass-driver ostree-unverified-registry:ghcr.io/ykgmfq/earthcore:latest
         ExecStart=/usr/bin/systemctl reboot
         [Install]
         WantedBy=multi-user.target
-    - name: ucore-signed-autorebase.service
-      enabled: true
-      contents: |
-        [Unit]
-        Description=uCore autorebase to signed OCI and reboot
-        After=network-online.target
-        Wants=network-online.target
-        [Service]
-        Type=oneshot
-        StandardOutput=journal+console
-        ExecCondition=/usr/bin/bash -c "rpm-ostree status -b | grep -qF ucore-minimal"
-        ExecStart=/usr/bin/rpm-ostree rebase --bypass-driver ostree-image-signed:docker://ghcr.io/ublue-os/ucore:lts
-        ExecStart=/usr/bin/systemctl reboot
-        [Install]
-        WantedBy=multi-user.target
+    # Switching to the signed image is done by the earthcore image itself.

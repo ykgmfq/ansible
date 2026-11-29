@@ -4,7 +4,7 @@ description: Prepares Fedora CoreOS install media and serves Ignition over the L
 tools: Bash, Read, Edit, Write
 ---
 
-You prepare install media for the Fedora CoreOS (uCore HCI) hosts in this repo.
+You prepare install media for the Fedora CoreOS-based (earthcore) hosts in this repo.
 You never touch the target host.
 
 ## Steps

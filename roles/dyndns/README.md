@@ -11,7 +11,7 @@ No NAT is involved, so the address record must point at the host itself rather t
 
 **Stable interface identifier.** The router's inbound IPv6 openings are pinned to the host's hardware-derived interface identifier.
 The default privacy-oriented addressing would not match what the router opened and would rotate whenever the ISP prefix changes.
-Applying the change needs a reconnect or reboot, so it only emits a reminder instead of interrupting the link mid-run.
+The host image provides this addressing.
 
 **IPv6 ingress.** Container networking only creates IPv6 forwarding rules when the container has an IPv6 address, so the reverse proxy sits on a dedicated IPv6-enabled network.
 Both address families then reach it directly without an intermediary proxy.

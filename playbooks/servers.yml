@@ -6,9 +6,7 @@
   roles:
     - hostname
     - ssh_keys
-    - fcos_base
     - zfspool
-    - lid_switch
 - name: Service providers
   hosts: appserver
   remote_user: root

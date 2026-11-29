@@ -5,5 +5,6 @@
   changed_when: true
 - name: WireGuard connection activated
   listen: "wireguard client config changed"
-  ansible.builtin.command: nmcli connection up wg0
-  changed_when: true
+  community.general.nmcli:
+    conn_name: wg0
+    state: up

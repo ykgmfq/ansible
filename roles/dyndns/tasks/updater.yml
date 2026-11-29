@@ -5,6 +5,12 @@
     dest: /usr/local/bin/dyndns.fish
     owner: root
     mode: "u=rwx,go=rx"
+- name: DynDNS config present
+  ansible.builtin.template:
+    src: dyndns.json
+    dest: /etc/dyndns.json
+    owner: root
+    mode: "ugo=r"
 - name: DynDNS service present
   notify: "dyndns systemd config changed"
   ansible.builtin.template:

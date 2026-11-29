@@ -2,30 +2,42 @@
 
 # Publishes this host's own global IPv6 address to a dynamic-DNS provider as an AAAA record.
 #
-# Configuration comes from the systemd unit:
-#   DYNDNS_ENDPOINT   the provider's dyndns2 update URL
-#   DYNDNS_HOSTNAME   the hostname to update (also the basic-auth username)
-#   DYNDNS_USERNAME   optional override for the basic-auth username (defaults to DYNDNS_HOSTNAME)
-#   WAN_IFACE         optional interface override (defaults to the IPv6 default-route interface)
+# Settings come from a JSON object in the conf file:
+#   endpoint   the provider's dyndns2 update URL
+#   hostname   the hostname to update (also the basic-auth username)
+#   username   optional override for the basic-auth username (defaults to hostname)
+#   wan_iface  optional interface override (defaults to the IPv6 default-route interface)
 
-set cache_file /var/lib/dyndns/last-ip6
+set conf_file /etc/dyndns.json
 
 function die --description 'Report an error and abort'
     echo $argv >&2
     exit 1
 end
 
-function require_config --description 'Abort unless the unit handed us everything needed to run'
-    for var in DYNDNS_ENDPOINT DYNDNS_HOSTNAME
-        set --query $var
-        or die "$var is not set"
+function conf_get --argument-names key --description 'Value of a top-level key, empty when absent'
+    jq -r --arg key $key '.[$key] // empty' $conf_file
+end
+
+function require_config --description 'Abort unless config and credential are available'
+    jq empty $conf_file
+    or die "Config file $conf_file missing or not valid JSON"
+
+    for key in endpoint hostname wan_iface
+        set --global conf_$key (conf_get $key)
+    end
+    for key in endpoint hostname
+        set --local value conf_$key
+        test -n "$$value"
+        or die "$key is not set in $conf_file"
     end
 
-    set --query DYNDNS_USERNAME
-    or set --global DYNDNS_USERNAME $DYNDNS_HOSTNAME
+    set --global conf_username (jq -r '.username // .hostname' $conf_file)
 
-    set --query CREDENTIALS_DIRECTORY
-    or die "CREDENTIALS_DIRECTORY is not set; run via the systemd unit"
+    set --query CREDENTIALS_DIRECTORY STATE_DIRECTORY
+    or die "CREDENTIALS_DIRECTORY or STATE_DIRECTORY is not set; run via the systemd unit"
+
+    set --global cache_file $STATE_DIRECTORY/last-ip6
 
     set --global password_file $CREDENTIALS_DIRECTORY/dyndns-password
     test -r $password_file
@@ -37,8 +49,8 @@ function read_password --description 'Provider password from the systemd credent
 end
 
 function detect_wan_iface --description 'WAN interface: explicit override, otherwise the IPv6 default route'
-    if set --query WAN_IFACE
-        echo $WAN_IFACE
+    if test -n "$conf_wan_iface"
+        echo $conf_wan_iface
     else
         ip -j -6 route show default | jq -r '.[0].dev // empty'
     end
@@ -59,15 +71,15 @@ function address_unchanged --argument-names ip6 --description 'True when the cac
 end
 
 function publish_update --argument-names ip6 --description 'Update the AAAA record (myip carries IPv6)'
-    set --local url "$DYNDNS_ENDPOINT?hostname=$DYNDNS_HOSTNAME&myip=$ip6"
+    set --local url "$conf_endpoint?hostname=$conf_hostname&myip=$ip6"
     # Credentials go through curl's config on stdin; builtins only, so they never reach a process's arguments.
-    set --local credentials (string join : $DYNDNS_USERNAME (read_password) | string replace --all '\\' '\\\\' | string replace --all '"' '\\"')
+    set --local credentials (string join : $conf_username (read_password) | string replace --all '\\' '\\\\' | string replace --all '"' '\\"')
     set --local response (printf 'user = "%s"\n' $credentials | curl --silent --show-error --fail --config - $url)
     or die "DynDNS update request failed (curl exit $status): $response"
 
     switch $response
         case 'good*' 'nochg*'
-            echo "Provider accepted update for $DYNDNS_HOSTNAME -> $ip6 ($response)"
+            echo "Provider accepted update for $conf_hostname -> $ip6 ($response)"
             printf '%s\n' $ip6 >$cache_file
         case '*'
             die "Provider rejected update: $response"
@@ -89,5 +101,4 @@ if address_unchanged $ip6
     exit 0
 end
 
-mkdir -p (dirname $cache_file)
 publish_update $ip6

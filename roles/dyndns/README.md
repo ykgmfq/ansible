@@ -18,3 +18,4 @@ Both address families then reach it directly without an intermediary proxy.
 
 **Updater.** The provider is only contacted when the address actually changed, to stay within fair-use limits.
 The provider password is provisioned out of band and handed to the service as a credential, so it never enters the environment or process arguments; this role does not manage the secret.
+Settings live in a separate configuration file, so the script stays static and only the configuration varies per host.

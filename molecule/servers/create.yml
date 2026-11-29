@@ -34,9 +34,10 @@
         mode: "u=rw,go="
 
     - name: Image decompressed
-      ansible.builtin.command:
-        cmd: unxz --keep {{ fcos_cache }}/{{ fcos_disk.location | basename }}
-        creates: "{{ fcos_cache }}/{{ fcos_disk.location | basename | splitext | first }}"
+      community.general.decompress:
+        src: "{{ fcos_cache }}/{{ fcos_disk.location | basename }}"
+        dest: "{{ fcos_cache }}/{{ fcos_disk.location | basename | splitext | first }}"
+        format: xz
 
     - name: SSH key present
       community.crypto.openssh_keypair:

@@ -2,7 +2,7 @@
 - name: Apply pool SELinux contexts to existing files
   listen: "pool SELinux contexts changed"
   become: true
-  ansible.builtin.command:
-    cmd: "restorecon -R {{ item }}"
+  community.general.serestorecon:
+    path: "{{ item }}"
+    recurse: true
   loop: "{{ zfspool_selinux_paths }}"
-  changed_when: true

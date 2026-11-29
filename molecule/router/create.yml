@@ -43,9 +43,10 @@
         mode: "u=rw,go="
 
     - name: Image decompressed
-      ansible.builtin.command:
-        cmd: gunzip --keep {{ openwrt_cache }}/{{ openwrt_image.name }}
-        creates: "{{ openwrt_cache }}/{{ openwrt_image.name | splitext | first }}"
+      community.general.decompress:
+        src: "{{ openwrt_cache }}/{{ openwrt_image.name }}"
+        dest: "{{ openwrt_cache }}/{{ openwrt_image.name | splitext | first }}"
+        format: gz
 
     - name: SSH key present
       community.crypto.openssh_keypair:

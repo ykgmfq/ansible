@@ -1,8 +1,4 @@
 ---
-zfspool_syncoid_user: syncoid
-zfspool_syncoid_shell: /bin/sh
-zfspool_syncoid_home: /var/home/syncoid
-
 # Gets the default SELinux label, so no custom context is needed.
 zfspool_sink_mountpoint: /var/srv/backup
 

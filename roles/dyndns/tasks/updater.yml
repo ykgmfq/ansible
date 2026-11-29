@@ -1,30 +1,17 @@
 ---
-- name: DynDNS updater script present
-  ansible.builtin.copy:
-    src: dyndns.fish
-    dest: /usr/local/bin/dyndns.fish
-    owner: root
-    mode: "u=rwx,go=rx"
 - name: DynDNS config present
   ansible.builtin.template:
     src: dyndns.json
     dest: /etc/dyndns.json
     owner: root
     mode: "ugo=r"
-- name: DynDNS service present
-  notify: "dyndns systemd config changed"
-  ansible.builtin.template:
-    src: dyndns.service
-    dest: /etc/systemd/system/dyndns.service
-    owner: root
-    mode: "ugo=r"
-- name: DynDNS timer present
-  notify: "dyndns systemd config changed"
-  ansible.builtin.copy:
-    src: dyndns.timer
-    dest: /etc/systemd/system/dyndns.timer
-    owner: root
-    mode: "ugo=r"
+- name: DynDNS credential state read
+  ansible.builtin.stat:
+    path: /etc/credstore.encrypted/dyndns-password
+  register: dyndns_credential
+- name: DynDNS credential enrolled
+  when: not dyndns_credential.stat.exists
+  ansible.builtin.import_tasks: credential.yml
 - name: DynDNS timer active
   ansible.builtin.systemd_service:
     name: dyndns.timer

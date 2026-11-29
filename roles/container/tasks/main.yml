@@ -3,8 +3,6 @@
   ansible.builtin.import_tasks: target.yml
 - name: Units
   ansible.builtin.import_tasks: units.yml
-- name: Scripts
-  ansible.builtin.import_tasks: scripts.yml
 - name: Quadlets
   ansible.builtin.import_tasks: quadlets.yml
 - name: Firewall

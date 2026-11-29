@@ -9,8 +9,10 @@
 - name: Broker secret rebuilt
   listen: "broker passwords changed"
   delegate_to: "{{ groups['appserver'][0] }}"
-  ansible.builtin.command: podman secret create --replace mosquitto_passwords {{ systempub_broker_passwords_file }}
-  changed_when: true
+  containers.podman.podman_secret:
+    name: mosquitto_passwords
+    path: "{{ systempub_broker_passwords_file }}"
+    force: true
 - name: Broker restarted
   listen: "broker passwords changed"
   delegate_to: "{{ groups['appserver'][0] }}"

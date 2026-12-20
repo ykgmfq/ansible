@@ -25,3 +25,10 @@
       register: verify_wg
       changed_when: false
       failed_when: verify_wg.stdout | trim != '51820'
+
+    - name: WireGuard site peer configured
+      community.openwrt.command:
+        cmd: wg show wg1 peers
+      register: verify_wg_site
+      changed_when: false
+      failed_when: verify_wg_site.stdout | trim != 'bW9sZWN1bGUtdGVzdC13aXJlZ3VhcmQtcGVlci0wMDA='

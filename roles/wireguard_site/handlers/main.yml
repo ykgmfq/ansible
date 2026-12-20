@@ -1,0 +1,21 @@
+---
+- name: WireGuard site UCI changes committed
+  listen: "wireguard site changed"
+  community.openwrt.uci:
+    command: commit
+- name: WireGuard site network reloaded
+  listen: "wireguard site changed"
+  community.openwrt.service:
+    name: network
+    state: reloaded
+# netifd loads protocol handlers only at startup; a reload leaves the interface with proto none.
+- name: WireGuard site network restarted
+  listen: "wireguard site protocol installed"
+  community.openwrt.service:
+    name: network
+    state: restarted
+- name: WireGuard site firewall reloaded
+  listen: "wireguard site changed"
+  community.openwrt.service:
+    name: firewall
+    state: reloaded

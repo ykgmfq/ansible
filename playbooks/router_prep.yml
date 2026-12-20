@@ -13,6 +13,7 @@
     - router_wan
     - router_firewall
     - { role: wireguard, tags: [secrets] }
+    - { role: wireguard_site, tags: [secrets] }
     - homeserver_passthrough
     - { role: https_dns_proxy, tags: [secrets] }
     - { role: router_ddns, tags: [secrets] }

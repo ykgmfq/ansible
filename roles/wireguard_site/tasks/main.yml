@@ -1,0 +1,97 @@
+---
+- name: Remote site does not overlap the LAN
+  ansible.builtin.assert:
+    that: not (router_lan_ipaddr ~ '/24') | ansible.utils.network_in_network(item) and not item | ansible.utils.network_in_network(router_lan_ipaddr)
+    fail_msg: "{{ item }} overlaps the LAN {{ router_lan_ipaddr }}/24"
+    quiet: true
+  loop: "{{ wireguard_site_networks }}"
+
+- name: WireGuard packages present
+  notify: "wireguard site protocol installed"
+  community.openwrt.apk:
+    name: luci-proto-wireguard
+    state: present
+
+- name: WireGuard site interface section present
+  notify: "wireguard site changed"
+  community.openwrt.uci:
+    command: section
+    config: network
+    type: interface
+    name: "{{ wireguard_site_interface }}"
+
+- name: WireGuard site private key set
+  notify: "wireguard site changed"
+  no_log: true
+  community.openwrt.uci:
+    command: set
+    key: "network.{{ wireguard_site_interface }}.private_key"
+    value: "{{ wireguard_site_private_key }}"
+
+- name: WireGuard site interface configured
+  notify: "wireguard site changed"
+  community.openwrt.uci:
+    command: set
+    key: "network.{{ wireguard_site_interface }}.proto"
+    value: wireguard
+
+- name: WireGuard site tunnel address assigned
+  notify: "wireguard site changed"
+  community.openwrt.uci:
+    command: add_list
+    key: "network.{{ wireguard_site_interface }}.addresses"
+    value: "{{ wireguard_site_address }}"
+    unique: true
+
+- name: WireGuard site peer present
+  notify: "wireguard site changed"
+  no_log: true
+  community.openwrt.uci:
+    command: section
+    config: network
+    type: "wireguard_{{ wireguard_site_interface }}"
+    find:
+      public_key: "{{ wireguard_site_public_key }}"
+    value:
+      public_key: "{{ wireguard_site_public_key }}"
+      preshared_key: "{{ wireguard_site_preshared_key }}"
+      description: remote site
+      endpoint_host: "{{ wireguard_site_endpoint_host }}"
+      endpoint_port: "{{ wireguard_site_endpoint_port }}"
+      persistent_keepalive: "25"
+      allowed_ips: "{{ wireguard_site_networks }}"
+      route_allowed_ips: "1"
+    replace: true
+
+# Masquerading keeps the remote site seeing only the router's tunnel address.
+- name: WireGuard site firewall zone present
+  notify: "wireguard site changed"
+  community.openwrt.uci:
+    command: section
+    config: firewall
+    type: zone
+    find:
+      name: "{{ wireguard_site_zone }}"
+    value:
+      name: "{{ wireguard_site_zone }}"
+      network: "{{ wireguard_site_interface }}"
+      input: REJECT
+      output: ACCEPT
+      forward: REJECT
+      masq: "1"
+      mtu_fix: "1"
+    replace: true
+
+- name: LAN forwards to the remote site
+  notify: "wireguard site changed"
+  community.openwrt.uci:
+    command: section
+    config: firewall
+    type: forwarding
+    find:
+      src: lan
+      dest: "{{ wireguard_site_zone }}"
+    value:
+      src: lan
+      dest: "{{ wireguard_site_zone }}"
+    replace: true

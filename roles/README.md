@@ -14,5 +14,6 @@ Each role's README holds its purpose and rationale; `roles/CLAUDE.md` holds the 
 - **wifi_ap**: Wi-Fi access point on the router LAN.
 - **wireguard**: road-warrior endpoint on the router.
 - **wireguard_client**: tunnel client on the backup host.
+- **wireguard_site**: router tunnel to a remote WireGuard endpoint, such as a FRITZ!Box.
 - **homeserver_passthrough**: inbound web and SSH to the homeserver through the router.
 - **https_dns_proxy**: encrypted DNS for the router.

@@ -10,6 +10,12 @@
     dest: /etc/homeserver-passthrough.nft
     mode: "u=rw,go=r"
 
+# Without this, a firmware upgrade deletes the snippet while the UCI include survives, silently dropping the rules.
+- name: Passthrough snippet kept across firmware upgrades
+  community.openwrt.lineinfile:
+    path: /etc/sysupgrade.conf
+    line: /etc/homeserver-passthrough.nft
+
 - name: Passthrough snippet included in firewall
   notify: "homeserver passthrough changed"
   community.openwrt.uci:

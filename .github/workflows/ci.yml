@@ -32,6 +32,7 @@ jobs:
               - roles/**
               - playbooks/**
               - .ansible-lint
+              - .github/scripts/sysupgrade-lint.py
               - ansible.cfg
               - .devcontainer/requirements.txt
               - &workflow .github/workflows/ci.yml
@@ -59,6 +60,7 @@ jobs:
         run: uv pip install --python /opt/ansible -r .devcontainer/requirements.txt
       - run: just galaxy
       - run: just lint-ansible
+      - run: just lint-sysupgrade
   nft:
     needs: changes
     if: needs.changes.outputs.nft == 'true'

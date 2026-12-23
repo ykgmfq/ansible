@@ -21,3 +21,9 @@ repos:
         language: system
         files: (\.nft|defaults/main\.yml)$
         pass_filenames: false
+      - id: sysupgrade-lint
+        name: Router files survive firmware upgrades
+        entry: python3 .github/scripts/sysupgrade-lint.py
+        language: system
+        files: ^roles/.*\.ya?ml$
+        pass_filenames: false

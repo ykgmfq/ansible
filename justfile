@@ -30,14 +30,18 @@ butane:
 butane-check:
     butane --strict server.butane > /dev/null
 
-# Lint Ansible files and nftables templates
-lint: lint-ansible lint-nft
+# Run all linters
+lint: lint-ansible lint-nft lint-sysupgrade
 
 lint-ansible:
     ansible-lint
 
 lint-nft:
     python3 .github/scripts/nft-lint.py
+
+# Check that router files written by roles are in the sysupgrade keep list
+lint-sysupgrade:
+    python3 .github/scripts/sysupgrade-lint.py
 
 # Write every WireGuard client's config to files and print each as a QR code
 wireguard-client-config *flags:

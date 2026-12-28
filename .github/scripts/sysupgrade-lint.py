@@ -8,7 +8,7 @@ import yaml
 ROOT = Path(__file__).resolve().parents[2]
 KEEP_LIST = "/etc/sysupgrade.conf"
 # OpenWRT preserves /etc/config/ and these files by itself (/lib/upgrade/keep.d).
-BUILTIN_KEPT = {"/etc/shadow", "/etc/dropbear/authorized_keys"}
+BUILTIN_KEPT = {"/etc/shadow", "/etc/dropbear/authorized_keys", "/etc/crontabs/root"}
 WRITERS = {"template", "copy", "file", "lineinfile", "blockinfile"}
 
 

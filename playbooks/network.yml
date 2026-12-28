@@ -17,6 +17,7 @@
     - homeserver_passthrough
     - { role: https_dns_proxy, tags: [secrets] }
     - { role: router_ddns, tags: [secrets] }
+    - router_upgrade
 
 # Own play so every other role's handlers have flushed first.
 # UCI commits are global, so any earlier network reload would otherwise apply the LAN cutover mid-run.

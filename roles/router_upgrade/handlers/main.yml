@@ -1,0 +1,6 @@
+---
+- name: Cron restarted
+  listen: "router upgrade schedule changed"
+  community.openwrt.service:
+    name: cron
+    state: restarted

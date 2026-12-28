@@ -1,0 +1,19 @@
+---
+- name: Owut present
+  community.openwrt.apk:
+    name: owut
+    state: present
+
+- name: Unattended upgrade scheduled
+  notify: "router upgrade schedule changed"
+  community.openwrt.lineinfile:
+    path: /etc/crontabs/root
+    regexp: owut upgrade
+    line: "{{ router_upgrade_schedule }} owut upgrade 2>&1 | logger -t owut"
+    create: true
+
+- name: Cron running
+  community.openwrt.service:
+    name: cron
+    enabled: true
+    state: started

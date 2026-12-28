@@ -18,6 +18,7 @@
         - odhcpd
         - https-dns-proxy
         - dropbear
+        - cron
 
     - name: WireGuard listening
       community.openwrt.command:

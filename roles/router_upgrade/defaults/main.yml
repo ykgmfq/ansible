@@ -1,0 +1,3 @@
+---
+# In the router's time zone, UTC unless changed.
+router_upgrade_schedule: "0 4 * * 6"
